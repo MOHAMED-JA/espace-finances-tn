@@ -3489,6 +3489,7 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.click('.rail__sous-lien[data-sr="hausse"]');
     await page.waitForFunction(() => location.hash === "#salaire?partie=hausse" && window.SousRubriques.active("salaire") === "hausse");
     assert(await page.isVisible("#section-hausse") && await page.isHidden(".scene-salaire"), "partie « Augmentation » seule");
+    await page.waitForSelector('.rail__sous-lien[data-sr="hausse"][aria-current="true"]', { state: "attached", timeout: 5000 }).catch(() => {});
     assert(await page.getAttribute('.rail__sous-lien[data-sr="hausse"]', "aria-current") === "true", "sous-rubrique active signalée");
     await page.waitForTimeout(450);
     const cur = await page.evaluate(() => { const c = document.querySelector(".sr-ouvert .rail__sous-curseur"), a = document.querySelector('.rail__sous-lien[data-sr="hausse"]').parentElement; return [getComputedStyle(c).opacity, c.style.getPropertyValue("--y"), a.offsetTop + "px"]; });
@@ -3541,6 +3542,7 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.goto(base + "/espace/#vie?onglet=decider&somme=3000");
     await page.waitForSelector("#vie-panneau-decider:not([hidden]) #dc-choix li:nth-child(3)");
     assert((await page.inputValue("#dc-somme")).replace(/\s/g, "") === "3000", "somme reprise de l'adresse");
+    await page.waitForSelector('.rail__sous-lien[data-sr="decider"][aria-current="true"]', { state: "attached", timeout: 5000 }).catch(() => {});
     assert(await page.getAttribute('.rail__sous-lien[data-sr="decider"]', "aria-current") === "true", "sous-rubrique « Décider » dans la barre latérale");
     const rb = await page.textContent('[data-choix="rembourser"]');
     assert(/Rembourser le crédit auto/.test(rb) && /9\s?%/.test(rb) && /intérêts évités/.test(rb), "le crédit le plus cher : " + rb);
@@ -3584,6 +3586,8 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.evaluate(() => window.Orbite.majProfil({ credits: [{ type: "immo", libelle: "Crédit immobilier", tauxPct: 3, mensualite: 650, moisRestants: 200 }], banques: [] }, { immediat: true }));
     await page.goto(base + "/espace/#credit?espace=banques");
     await page.waitForSelector("#credit-banques:not([hidden]) #cb-liste li:nth-child(4)");
+    /* La barre latérale suit à l'image suivante (requestAnimationFrame) : on l'attend avant de vérifier. */
+    await page.waitForSelector('.rail__sous-lien[data-sr="banques"][aria-current="true"]', { state: "attached", timeout: 5000 }).catch(() => {});
     assert(await page.getAttribute('.rail__sous-lien[data-sr="banques"]', "aria-current") === "true", "sous-rubrique « Comparer les banques »");
     const montants = () => page.$$eval("#cb-liste .cb-v strong", (l) => l.map((e) => e.textContent));
     const attendus = () => page.evaluate(() => window.DeciderCalcul.banques(window.Orbite.synthese(), window.Orbite.profil().banques.length ? window.Orbite.profil().banques : null, document.querySelector("#cb-types [aria-checked=true]").getAttribute("data-type")).lignes.map((x) => window.Orbite.F.dt0(x.capital)));
