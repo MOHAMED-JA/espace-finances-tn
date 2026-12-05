@@ -773,8 +773,14 @@
     /* Fondu de page, sauf pendant la visite guidée : il emporterait aussi son voile sombre (clignement clair). */
     if (vueAffichee && vueAffichee !== r.vue && doc.startViewTransition && !mouvementReduit.matches && !doc.body.classList.contains("visite-ouverte")) {
       doc.documentElement.setAttribute("data-transition", VUES.indexOf(r.vue) >= VUES.indexOf(vueAffichee) ? "avant" : "arriere");
-      doc.startViewTransition(changer);
+      fondu(changer);
     } else changer();
+  }
+  /* Fondu de page : une transition interrompue par la suivante (clics rapides) rejette ses promesses ; on les attrape,
+     sinon le navigateur les signale comme erreurs non gérées. La page est mise à jour dans tous les cas. */
+  function fondu(f) {
+    var t = doc.startViewTransition(f), rien = function () {};
+    ["ready", "finished", "updateCallbackDone"].forEach(function (k) { if (t && t[k] && t[k].catch) t[k].catch(rien); });
   }
   window.addEventListener("hashchange", function () { afficher(true); });
   /* Lien vers une rubrique de la page (« #admin-t-liste », « #section-offres », « Aller au contenu ») : ce n'est pas
@@ -832,7 +838,7 @@
   doc.addEventListener("ef:theme", majTheme);
   function changerTheme(t) {
     var appliquer = function () { E.appliquerTheme(t); majTheme(); };
-    if (doc.startViewTransition && !mouvementReduit.matches) doc.startViewTransition(appliquer); else appliquer();
+    if (doc.startViewTransition && !mouvementReduit.matches) fondu(appliquer); else appliquer();
   }
   $("bascule-theme").addEventListener("click", function () { changerTheme(E.themeEffectif() === "dark" ? "light" : "dark"); });
   $("choix-theme").addEventListener("change", function (e) { changerTheme(e.target.value || null); });
