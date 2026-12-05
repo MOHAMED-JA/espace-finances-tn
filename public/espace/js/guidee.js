@@ -100,6 +100,7 @@
 
   /* ---------- Déroulé ---------- */
   var cours = null; /* { vue, r, pile: [index d'étape], fini } */
+  var avance = null; /* avance au clic déjà prévue */
 
   function etapesActives() { var P = PARCOURS[cours.vue]; return P.etapes.filter(function (e) { return !e.si || e.si(cours.r); }); }
   function etapeCourante() { return cours.pile.length ? PARCOURS[cours.vue].etapes[cours.pile[cours.pile.length - 1]] : null; }
@@ -136,7 +137,8 @@
         if (o.sous) t.appendChild(cree("small", null, o.sous));
         l.appendChild(inp); l.appendChild(t); liste.appendChild(l);
         /* Un choix au clic avance tout de suite (clavier : flèches puis Entrée). */
-        l.addEventListener("click", function (ev) { if (ev.detail > 0) setTimeout(suivant, 120); });
+        /* Un clic sur le texte arrive deux fois (libellé, puis case relayée, détail 1 depuis Chrome 153) : une seule avance. */
+        l.addEventListener("click", function (ev) { if (ev.detail > 0 && !avance) avance = setTimeout(function () { avance = null; suivant(); }, 120); });
       });
       rep.appendChild(liste);
     } else {
