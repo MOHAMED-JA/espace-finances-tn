@@ -339,7 +339,7 @@
 
   function controle(v, profil, famille) {
     if (!(v && v.brut > 0)) return { possible: false, raison: "Il faut au moins le salaire brut de la fiche pour la contrôler." };
-    var p = profilDeControle(v, profil), s = OC.salaire(p), a = s.resultat.annuel;
+    var p = profilDeControle(v, profil), s = OC.salaire(p, v.mois && v.mois.annee), a = s.resultat.annuel; /* CSS du taux de l'année de la fiche */
     var orbite = { cotisations: a.cotisations / 12, irpp: a.irpp / 12, css: a.css / 12, net: a.netAPayer / 12 - (v.autresRetenues || 0) - (v.nettes || 0) + (v.gains || 0) };
     var lignes = ["cotisations", "irpp", "css", "net"].filter(function (k) { return v[k] != null && !isNaN(v[k]); }).map(function (k) {
       var e = v[k] - orbite[k];

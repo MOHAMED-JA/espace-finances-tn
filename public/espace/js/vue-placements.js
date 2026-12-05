@@ -42,7 +42,7 @@
     var contrats = sy && sy.contrats ? sy.contrats.reduce(function (t, c) { return t + (c.capital || 0); }, 0) : 0;
     return {
       aujourdhui: aujourdhui(), revenuImposable: sy && sy.salaire ? sy.salaire.revenuImposable || 0 : 0,
-      fisc: PP && PP.irpp ? { bareme: PP.irpp.bareme, cssTaux: CS && CS.tauxCss ? CS.tauxCss(PP, PP.annee) : PP.css.taux, cssSeuil: PP.css.seuilDispense } : null,
+      fisc: PP && PP.irpp ? { bareme: PP.irpp.bareme, cssTaux: CS && CS.tauxCss ? CS.tauxCss(PP, new Date().getFullYear()) : PP.css.taux, cssSeuil: PP.css.seuilDispense } : null,
       credits: credits, liquidites: p.epargneDisponible || 0, contrats: contrats,
       inflationDefaut: PG && PG.inflation ? PG.inflation(m.getFullYear()) || 0 : 0
     };

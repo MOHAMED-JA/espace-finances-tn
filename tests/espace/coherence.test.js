@@ -94,3 +94,18 @@ test('CSS par année : 0,5 % pour les salaires de 2026 (LF 2026, art. 87), 1 % e
   const p = { dateNaissance: '1985-01-01', sens: 'brut', montant: 3000 };
   proche(OC.salaire(p, 2027).css, 2 * OC.salaire(p, 2026).css, 1e-6, 'Orbite transmet l\'année au moteur');
 });
+
+test('CSS 2026 → 2027 dans toute la synthèse : décembre 2026 à 0,5 %, janvier 2027 à 1 %, hausse future au taux de son année', () => {
+  const p = { dateNaissance: '1985-01-01', sens: 'brut', montant: 3000, chefDeFamille: true, enfants: 1 };
+  const dec = OC.synthese(p, {}, new Date(2026, 11, 15)).salaire, jan = OC.synthese(p, {}, new Date(2027, 0, 15)).salaire;
+  proche(dec.css, dec.revenuImposable * 0.005, 1e-6, 'décembre 2026');
+  proche(jan.css, jan.revenuImposable * 0.01, 1e-6, 'janvier 2027');
+  proche(jan.irpp, dec.irpp, 1e-6, 'barème IRPP inchangé');
+  assert.ok(jan.netMensuel < dec.netMensuel, 'le net baisse du demi-point de CSS');
+  proche((dec.netMensuel - jan.netMensuel) * 12, dec.revenuImposable * 0.005, 0.01, 'écart = 0,5 % du revenu imposable');
+  /* Hausse prévue en janvier 2027, vue en novembre 2026 : calculée au taux de 2027. */
+  const hist = [{ montant: 3000, sens: 'brut', mois: 1, annee: 2026 }, { montant: 3300, sens: 'brut', mois: 1, annee: 2027 }];
+  const sy = OC.synthese(Object.assign({}, p, { historiqueSalaire: hist }), {}, new Date(2026, 10, 15));
+  const f = sy.historique.futurs[0], s27 = OC.synthese(Object.assign({}, p, { montant: 3300 }), {}, new Date(2027, 1, 15)).salaire;
+  proche(f.netMensuel, s27.netMensuel, 0.001, 'hausse future = net de 2027');
+});

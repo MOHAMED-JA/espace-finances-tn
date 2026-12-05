@@ -500,10 +500,10 @@
   }
 
   /* Entrée « brut » équivalente du moteur de salaire (le net saisi est d'abord converti).
-     annee : année des salaires (taux de CSS de l'année) ; par défaut, celle des paramètres. */
+     annee : année des salaires (taux de CSS de l'année) ; par défaut, l'année en cours. */
   function entreeBrut(p, annee) {
     var entree = E.versEntree(etatSalaire(p));
-    if (annee) entree.annee = annee;
+    entree.annee = annee || anneeCourante();
     var inverse = null;
     if (p.sens === "net") {
       inverse = C.calculerDepuisNet(entree, P);
@@ -546,7 +546,9 @@
     };
   }
 
+  /* annee : année des salaires (taux de CSS de l'année) ; par défaut, l'année en cours. */
   function salaire(p, annee) {
+    annee = annee || anneeCourante();
     if (p.activite === "retraite") return pension(p, annee);
     var eb = entreeBrut(p, annee), ca = calculAligne(eb.entree, p.impotFiche);
     var av = ca.av;
@@ -1297,7 +1299,7 @@
     var p = appliquerEcheanciers(appliquerHistorique(appliquerFamille(normaliser(p0), maintenant).profil, maintenant).profil, maintenant);
     var ch = choix0 || {};
     var ageActuel = age(p, maintenant);
-    var s = salaire(p);
+    var s = salaire(p, anneeCourante(maintenant));
     var charges = chargesCredits(p);
     /* Capacité : revenu de l'année (tous les salaires et primes) ÷ 12, remboursé en 12 échéances par an. */
     var annuel = p.revenuBanque === "annuel";

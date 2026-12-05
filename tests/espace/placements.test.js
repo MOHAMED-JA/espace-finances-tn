@@ -134,8 +134,10 @@ test('patrimoine net (Mon orbite) : les placements de Mon patrimoine sont compt�
   const OC = require('../../public/espace/js/orbite-calcul.js');
   const D = require('../../public/espace/js/decider-calcul.js');
   const base = { montant: 2500, periode: 'mensuel', sens: 'net', secteur: 'prive', epargneDisponible: 8000 };
-  const sans = D.patrimoine(OC.synthese(base));
-  const avec = D.patrimoine(OC.synthese(Object.assign({}, base, { placements: PROFIL })));
+  /* Date fixe : sans elle, le placement échu le 28 oct. 2026 ne compterait plus (test daté). */
+  const m = new Date(AUJ + 'T12:00:00');
+  const sans = D.patrimoine(OC.synthese(base, {}, m));
+  const avec = D.patrimoine(OC.synthese(Object.assign({}, base, { placements: PROFIL }), {}, m));
   const lignes = Object.fromEntries(avec.actifs.map((a) => [a.cle, a.montant]));
   assert.equal(lignes['immo-locatif'], 240000);
   assert.equal(lignes.taux, 25000);

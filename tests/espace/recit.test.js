@@ -35,7 +35,9 @@ test('Karim : endettement au-dessus de 40 %, marge retrouvée à la fin du créd
   assert.ok(k.refus);
   proche(k.endettement, 1250 / k.net, 1e-9);
   assert.equal(k.apres.fin, 'janvier 2029');
-  proche(k.apres.endettement, 900 / k.net, 1e-9);
+  /* Net de janvier 2029 (CSS à 1 % depuis 2027) : un peu plus bas qu'en 2026. */
+  proche(k.apres.endettement, 900 / k.apres.net, 1e-9);
+  assert.ok(k.apres.net < k.net);
   assert.ok(k.apres.marge > 100 && k.apres.marge < 250);
 });
 
@@ -53,5 +55,7 @@ test('les exemples ne vieillissent pas : mêmes âges et mêmes durées un an pl
   assert.equal(b.habib.age, a.habib.age);
   assert.equal(b.habib.retraite.annee, a.habib.retraite.annee + 1);
   assert.equal(b.karim.apres.fin, 'janvier 2030');
-  proche(b.karim.endettement, a.karim.endettement, 1e-9);
+  /* Même salaire et mêmes crédits ; seul le taux de CSS change (0,5 % en 2026, 1 % en 2027). */
+  proche(b.karim.endettement, 1250 / b.karim.net, 1e-9);
+  assert.ok(b.karim.net < a.karim.net && a.karim.net - b.karim.net < 30);
 });

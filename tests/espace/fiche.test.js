@@ -242,3 +242,10 @@ test('autres lignes : contrôle avec les retenues déduites de l\'impôt, puis p
   /* Mois inhabituel (brut différent du salaire repris) : l'impôt n'est pas aligné. */
   assert.ok(!FC.appliquer(Object.assign({}, v, { brut: 3500, base: 3000 }), { impot: true }, profil, OCT).partiel.impotFiche);
 });
+
+test('contrôle : la CSS est comparée au taux de l\'année de la fiche (0,5 % en 2026, 1 % en 2027)', () => {
+  const k26 = FC.controle({ brut: 3000, primesImposables: 0, css: 1, mois: { mois: 12, annee: 2026 } }, OC.profilParDefaut(), {});
+  const k27 = FC.controle({ brut: 3000, primesImposables: 0, css: 1, mois: { mois: 1, annee: 2027 } }, OC.profilParDefaut(), {});
+  assert.ok(k26.orbite.css > 0);
+  proche(k27.orbite.css, 2 * k26.orbite.css, 1e-6);
+});
