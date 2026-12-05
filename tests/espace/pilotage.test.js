@@ -187,3 +187,14 @@ test('factures repérées : un paiement rapproché en trop n\'empêche pas de re
   assert.equal(t[0].periode, 2);
   assert.deepEqual(t[0].historique.map((h) => h.d), ['2026-05-12', '2026-07-11', '2026-09-12']);
 });
+
+test('factures repérées : facture tous les 2 mois suivie d\'un paiement en plus 24 jours après (écarts 60 et 24 jours)', () => {
+  const ops = [['2026-09-16', 92], ['2026-11-15', 104], ['2026-12-09', 58]].map(([d, v]) => ({ date: d, libelle: 'STEG FACTURE', montant: v, sens: 'debit' }));
+  const r = PI.detecterFactures(ops, [], []);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].periode, 2);
+  assert.deepEqual(r[0].historique.map((h) => h.d), ['2026-09-16', '2026-11-15'], 'le paiement en plus est écarté');
+  /* Des achats sans rythme ne deviennent pas une facture pour autant. */
+  const achats = [['2026-09-01', 30], ['2026-09-06', 85], ['2026-10-06', 12], ['2026-10-18', 60]].map(([d, v]) => ({ date: d, libelle: 'CB MONOPRIX', montant: v, sens: 'debit' }));
+  assert.equal(PI.detecterFactures(achats, [], []).length, 0);
+});

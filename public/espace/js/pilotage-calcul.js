@@ -187,6 +187,9 @@
       /* Médiane brouillée par une ligne en trop (deux paiements rapprochés) : on essaie avec les écarts de plus de 20 jours. */
       var longs = ecarts.filter(function (e) { return e > 20; });
       if (!periode && longs.length) periode = periodeDe(mediane(longs));
+      /* Toujours rien (ex. 60 et 24 jours : une facture tous les 2 mois et un paiement en plus) : la plus longue période reconnue
+         parmi les écarts ; le paiement en trop est écarté juste après, et tous les écarts restants sont contrôlés. */
+      if (!periode) periode = ecarts.map(periodeDe).reduce(function (m, p) { return Math.max(m, p); }, 0);
       if (!periode) return;
       /* Un paiement à moins de 60 % d'une période du précédent n'est pas une échéance : il est écarté (achat ponctuel, rattrapage). */
       var gardes = [hist[0]];
