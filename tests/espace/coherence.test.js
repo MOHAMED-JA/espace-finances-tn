@@ -79,3 +79,18 @@ test('partitions invalides : montants négatifs, texte, infini et valeurs énorm
     assert.ok(Number.isFinite(s.netMensuel));
   }
 });
+
+test('CSS par année : 0,5 % pour les salaires de 2026 (LF 2026, art. 87), 1 % ensuite sans nouvelle prorogation', () => {
+  const C = require('../../public/moteurs/salaire/calcul.js');
+  const P = require('../../public/moteurs/salaire/parametres.js');
+  assert.equal(C.tauxCss(P, 2026), 0.005);
+  assert.equal(C.tauxCss(P, 2027), 0.01);
+  const e = { montant: 3000, periode: 'mensuel', secteur: 'prive' };
+  const a26 = C.calculerDepuisBrut(Object.assign({ annee: 2026 }, e), P), a27 = C.calculerDepuisBrut(Object.assign({ annee: 2027 }, e), P);
+  proche(a26.annuel.css, a26.annuel.revenuImposable * 0.005, 1e-6);
+  proche(a27.annuel.css, a27.annuel.revenuImposable * 0.01, 1e-6);
+  assert.equal(a27.annee, 2027);
+  assert.equal(C.calculerDepuisBrut(e, P).annee, P.annee, 'sans année : celle des paramètres');
+  const p = { dateNaissance: '1985-01-01', sens: 'brut', montant: 3000 };
+  proche(OC.salaire(p, 2027).css, 2 * OC.salaire(p, 2026).css, 1e-6, 'Orbite transmet l\'année au moteur');
+});

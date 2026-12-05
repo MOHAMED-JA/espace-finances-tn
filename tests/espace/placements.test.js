@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const PL = require('../../public/espace/js/placements-calcul.js');
 const P = require('../../public/moteurs/salaire/parametres.js');
 
-const FISC = { bareme: P.irpp.bareme, cssTaux: P.css.taux, cssSeuil: P.css.seuilDispense };
+const FISC = { bareme: P.irpp.bareme, cssTaux: require('../../public/moteurs/salaire/calcul.js').tauxCss(P, P.annee), cssSeuil: P.css.seuilDispense };
 const AUJ = '2026-10-16';
 const PROFIL = {
   titres: [

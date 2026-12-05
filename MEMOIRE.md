@@ -2289,3 +2289,10 @@ Construction :
 - **Calendrier de l'argent** et **fil du mois** : type `obligation` (orange, légende « Obligation »).
 - **Rappels** : vignette 15 jours avant (puis « en retard »), fête suivie 7 jours avant ; type `obligation` ajouté à `TYPES` de la fonction `rappels-email` (**à redéployer** pour les emails ; les notifications de l'appli marchent sans) ; aucun montant dans l'email.
 - Palette : « Mes obligations de l'année ». Tests : `tests/espace/obligations.test.js` (8). e2e « obligations ». SW `orbite-2026-10-28a`, nouveautés « 2026-10-28a ».
+
+## 3 centduovicies. CSS par année : 0,5 % pour 2026, 1 % à partir de 2027 (préparé le 5 déc., à fusionner après le JORT)
+- **Constat** : la LF 2026 (art. 87) réduit la CSS des salariés à 0,5 % **pour les seuls salaires de 2026**. Sans prorogation, retour à **1 %** au 1er janvier 2027. Au 5 déc. 2026 (LF 2027 votée par l'ARP le 4 déc., 83 voix), aucune source ne signale de prorogation ; texte pas encore au JORT. Barème IRPP inchangé selon la presse.
+- **Moteur de salaire** (Orbite `public/moteurs/salaire/` et simulateur `calculateur-salaire/`, même logique) : `css.taux` = 1 % (taux normal), `css.tauxParAnnee: { 2026: 0.005 }` ; `tauxCss(params, annee)` exporté ; l'entrée accepte `annee` (par défaut `params.annee`) ; le résultat porte `annee` et `tauxCss`.
+- **Orbite** : `salaire(p, annee)` transmet l'année au moteur (`entreeBrut(p, annee)`) ; `salaireAnnee` (année Y), hausses futures (`infoHistorique`, année de la hausse) et `futursRevenu` calculent au taux de leur année. Légende « Sur 100 dinars » : taux du résultat. Mon patrimoine (`vue-placements`) et page publique salaire : `tauxCss(P, P.annee)`.
+- **Bascule** : `PARAMETRES.annee` reste 2026 → affichage actuel inchangé. Après publication de la LF 2027 au JORT : si pas de prorogation, passer `annee` à 2027 (Orbite et simulateur), régénérer les pages publiques ; si prorogation, ajouter `2027: 0.005` à `tauxParAnnee`.
+- Tests : coherence « CSS par année », calcul.test.js du simulateur. SW Orbite `orbite-2026-12-05a`, simulateur `calc-salaire-v17`. Échec préexistant sur main : placements « patrimoine net (Mon orbite) » (indépendant).

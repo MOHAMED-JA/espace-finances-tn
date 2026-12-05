@@ -499,9 +499,11 @@
     return { av: C.calculerAvecVersements(e2, P), entree: e2, aligne: { irpp: f.irpp, css: f.css, irppOrbite: irppO, cssOrbite: cssO, ecart: ecart } };
   }
 
-  /* Entrée « brut » équivalente du moteur de salaire (le net saisi est d'abord converti). */
-  function entreeBrut(p) {
+  /* Entrée « brut » équivalente du moteur de salaire (le net saisi est d'abord converti).
+     annee : année des salaires (taux de CSS de l'année) ; par défaut, celle des paramètres. */
+  function entreeBrut(p, annee) {
     var entree = E.versEntree(etatSalaire(p));
+    if (annee) entree.annee = annee;
     var inverse = null;
     if (p.sens === "net") {
       inverse = C.calculerDepuisNet(entree, P);
@@ -546,7 +548,7 @@
 
   function salaire(p, annee) {
     if (p.activite === "retraite") return pension(p, annee);
-    var eb = entreeBrut(p), ca = calculAligne(eb.entree, p.impotFiche);
+    var eb = entreeBrut(p, annee), ca = calculAligne(eb.entree, p.impotFiche);
     var av = ca.av;
     var a = av.annee.annuel, mt = av.moisType.annuel, supp = av.versements.supplementaires;
     if (ca.aligne) { mt = Object.assign({}, mt, { irpp: ca.aligne.irppOrbite * 12, css: ca.aligne.cssOrbite * 12 }); }
@@ -603,7 +605,7 @@
     for (var k = i - 1; k >= 0; k--) if (!memeSalaire(hist[k], ici)) { prec = hist[k]; break; }
     var sPrec = prec ? salaireDe(p, prec) : null;
     var futurs = hist.filter(function (h) { return cleHausse(h) > cle; }).map(function (h) {
-      var sf = salaireDe(profilAuMois(p, h.annee, h.mois - 1), h);
+      var sf = salaireDe(profilAuMois(p, h.annee, h.mois - 1), h, h.annee);
       return { entree: h, mois: cleHausse(h) - cle, date: MOIS[h.mois - 1] + " " + h.annee, brutMensuel: sf.brutMensuel, netMensuel: sf.netMensuel, netAnnuel: sf.netAnnuel, brutAnnuel: sf.brutAnnuel };
     });
     return { liste: hist, enVigueur: ici, depuis: ici && ici.annee ? MOIS[ici.mois - 1] + " " + ici.annee : null,
@@ -677,7 +679,7 @@
     /* Situation de famille au 1er janvier : celle de l'impôt de l'année. */
     var fJan = familleDe(Object.assign({}, p, familleAuMois(p, Y, 0))), pJan = Object.assign({}, p, fJan);
     var cal = calendrierPrimes(p), cache = {}, parMois = [], brutAn = 0, ids = {}, moy = { sociales: 0, gains: 0, nettes: 0 }, retenues = 0, retenuesJan = 0;
-    function calculMois(pm, h, compter) { var id = h.montant + "|" + h.sens + "|" + h.periode + "|" + signatureFiche(pm) + "|" + signatureFamille(pm); if (compter) ids[id] = true; return cache[id] || (cache[id] = salaireDe(pm, h)); }
+    function calculMois(pm, h, compter) { var id = h.montant + "|" + h.sens + "|" + h.periode + "|" + signatureFiche(pm) + "|" + signatureFamille(pm); if (compter) ids[id] = true; return cache[id] || (cache[id] = salaireDe(pm, h, Y)); }
     for (var k = 0; k < 12; k++) {
       var h = salaireEnVigueur(p, Y, k) || { montant: p.montant, sens: p.sens, periode: p.periode }, pm = profilAuMois(p, Y, k);
       var S = calculMois(pm, h, true), r = S.impotMois + cal[k] * S.impotParVersement;
@@ -694,7 +696,7 @@
     var n = 12 + cal.reduce(function (a, b) { return a + b; }, 0);
     /* Impôt de l'année : brut moyen et lignes de fiche moyennes de l'année (une ligne par groupe, sans date). */
     var lm = {}; GROUPES_FICHE.forEach(function (g) { lm[g] = moy[g] > 0 ? [{ libelle: "Moyenne de l'année", montant: moy[g], debut: "", fin: "" }] : []; });
-    var sA = salaire(Object.assign({}, pJan, { sens: "brut", periode: "mensuel", montant: brutAn / n, nombreSalaires: n, lignesFiche: lm, impotFiche: {} }));
+    var sA = salaire(Object.assign({}, pJan, { sens: "brut", periode: "mensuel", montant: brutAn / n, nombreSalaires: n, lignesFiche: lm, impotFiche: {} }), Y);
     sA.parMois = parMois; sA.annee = Y; sA.varie = true;
     /* Changement de situation de famille dans l'année : retenues des paies (situation de chaque mois) face à l'impôt
        (situation du 1er janvier). ecart > 0 : trop retenu, à récupérer ; ecart < 0 : complément à payer. */

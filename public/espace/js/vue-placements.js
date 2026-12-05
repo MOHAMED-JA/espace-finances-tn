@@ -10,7 +10,7 @@
   "use strict";
   var O = window.Orbite, PL = window.PlacementsCalcul, doc = document;
   if (!O || !PL || !doc.getElementById("vue-placements")) return;
-  var F = O.F, $ = O.$, SVG = "http://www.w3.org/2000/svg", D = window.DeciderCalcul, PG = window.Progression, PP = window.PARAMETRES_PAIE;
+  var F = O.F, $ = O.$, SVG = "http://www.w3.org/2000/svg", D = window.DeciderCalcul, PG = window.Progression, PP = window.PARAMETRES_PAIE, CS = window.CalculSalaire;
 
   /* ---------- Outils ---------- */
   function cree(tag, cls, txt) { var e = doc.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -42,7 +42,7 @@
     var contrats = sy && sy.contrats ? sy.contrats.reduce(function (t, c) { return t + (c.capital || 0); }, 0) : 0;
     return {
       aujourdhui: aujourdhui(), revenuImposable: sy && sy.salaire ? sy.salaire.revenuImposable || 0 : 0,
-      fisc: PP && PP.irpp ? { bareme: PP.irpp.bareme, cssTaux: PP.css.taux, cssSeuil: PP.css.seuilDispense } : null,
+      fisc: PP && PP.irpp ? { bareme: PP.irpp.bareme, cssTaux: CS && CS.tauxCss ? CS.tauxCss(PP, PP.annee) : PP.css.taux, cssSeuil: PP.css.seuilDispense } : null,
       credits: credits, liquidites: p.epargneDisponible || 0, contrats: contrats,
       inflationDefaut: PG && PG.inflation ? PG.inflation(m.getFullYear()) || 0 : 0
     };
