@@ -16,6 +16,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const C = require("../public/commun/pages-calcul.js");
 const P = require("../public/moteurs/salaire/parametres.js");
+const CS = require("../public/moteurs/salaire/calcul.js");
 const RT = require("../public/espace/js/retraite-calcul.js");
 const B = require("../public/moteurs/vie/baremes.js");
 const OC = require("../public/espace/js/orbite-calcul.js");
@@ -304,7 +305,7 @@ ${noteCalc}
           <li><div><h3>Cotisations sociales</h3><p>CNSS ${PCT(cnss[0].taux, 2)} + ${PCT(cnss[1].taux, 1)} (perte d'emploi), soit ${PCT(s.tauxCotisation, 2)} du brut : <b>${DT(s.cotisations)}</b>. Dans le public, la CNRPS retient ${PCT(pub.tauxCotisation, 2)}.</p></div></li>
           <li><div><h3>Revenu imposable</h3><p>Brut moins cotisations, moins ${PCT(fp.taux)} de frais professionnels (${N(fp.plafondAnnuel, 0)} DT par an au plus), moins les déductions de famille : ${N(D.chefDeFamille.montant, 0)} DT pour le chef de famille, ${N(D.enfant.montant, 0)} DT par enfant.</p></div></li>
           <li><div><h3>Impôt sur le revenu (IRPP)</h3><p>Barème annuel progressif (ci-dessous), réparti sur les salaires de l'année : <b>${DT(s.irpp)}</b> par mois.</p></div></li>
-          <li><div><h3>Contribution sociale de solidarité (CSS)</h3><p>${PCT(P.css.taux, 1)} du revenu imposable : <b>${DT(s.css)}</b>. Net à payer : <b>${DT(s.net)}</b>.</p></div></li>
+          <li><div><h3>Contribution sociale de solidarité (CSS)</h3><p>${PCT(CS.tauxCss(P, P.annee), 1)} du revenu imposable : <b>${DT(s.css)}</b>. Net à payer : <b>${DT(s.net)}</b>.</p></div></li>
         </ol>
       </section>
 

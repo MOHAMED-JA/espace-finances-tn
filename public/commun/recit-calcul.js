@@ -56,7 +56,7 @@
     var auto = sy.credits[1], finAuto = OC.echeancier(p.credits[1], m), apres = null;
     if (finAuto && finAuto.restantes > 0) {
       var d = new Date(m.getFullYear(), m.getMonth() + finAuto.restantes, 15), sy2 = OC.synthese(p, {}, d);
-      apres = { fin: finAuto.fin, endettement: sy2.budget.tauxEndettement, marge: sy2.capacite.net.mensualiteMax };
+      apres = { fin: finAuto.fin, net: sy2.salaire.netMensuel, endettement: sy2.budget.tauxEndettement, marge: sy2.capacite.net.mensualiteMax };
     }
     return { age: OC.age(p, m), net: sy.salaire.netMensuel, endettement: sy.budget.tauxEndettement, refus: sy.budget.tauxEndettement > p.quotiteNet,
       apres: apres, gainImpot: fi ? fi.gainPossible : 0, tranche: sy.salaire.tranche.taux, credits: auto ? 2 : 1 };
