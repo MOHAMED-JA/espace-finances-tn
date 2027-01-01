@@ -123,6 +123,8 @@
     ans.forEach(function (a) { tr.appendChild(cree("th", "", a + (P.PROVISOIRE[a] ? "*" : ""))); tr2.appendChild(cree("td", "", String(P.INFLATION[a]).replace(".", ","))); });
     th.appendChild(tr); tb.appendChild(tr2); t.appendChild(th); t.appendChild(tb);
     var prov = Object.keys(P.PROVISOIRE).map(function (a) { return "* " + a + " provisoire : " + P.PROVISOIRE[a] + "."; }).join(" ");
+    var an = new Date().getFullYear(), der = ans[ans.length - 1];
+    if (an > der) prov += " Pour " + an + ", le taux de " + der + " est repris en attendant les chiffres de l'année.";
     $("pg-sources-texte").textContent = P.SOURCES + " " + prov;
   }
 

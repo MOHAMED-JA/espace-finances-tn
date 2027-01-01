@@ -48,7 +48,7 @@
 
   function pouvoirAchat(sal, per) {
     var inf = PG.inflation(per.annee) / 100, evol = sal.brutDebut > 0 ? sal.brutFin / sal.brutDebut - 1 : 0;
-    return { evolution: evol, inflation: inf, gain: (1 + evol) / (1 + inf) - 1, provisoire: !!PG.PROVISOIRE[per.annee] };
+    return { evolution: evol, inflation: inf, gain: (1 + evol) / (1 + inf) - 1, provisoire: PG.estProvisoire(per.annee) };
   }
 
   /* Crédits : échéances payées dans l'année (de décembre précédent à la fin de la période). */

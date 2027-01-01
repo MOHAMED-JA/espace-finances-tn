@@ -310,12 +310,13 @@ test("calendrier : plafond de chaque type de crédit, 7 ans au plus hors immobil
 });
 
 test('dates du profil : âge exact, année de naissance et ancienneté déduites', () => {
-  const p = O.normaliser({ prenom: 'Aziz', nom: 'Jaouadi', dateNaissance: '1990-10-20', dateEmbauche: '2019-03-01' });
-  assert.equal(p.nom, 'Jaouadi');
+  const p = O.normaliser({ prenom: 'Sami', nom: 'Trabelsi', dateNaissance: '1990-10-20', dateEmbauche: '2019-03-01' });
+  assert.equal(p.nom, 'Trabelsi');
   assert.equal(p.anneeNaissance, 1990);
   assert.equal(O.age(p, new Date(2026, 9, 9)), 35, 'anniversaire pas encore passé');
   assert.equal(O.age(p, new Date(2026, 9, 20)), 36, 'le jour de l\'anniversaire');
-  assert.ok(p.anciennete >= 7 && p.anciennete <= 8);
+  const ans = new Date().getFullYear() - 2019;
+  assert.ok(p.anciennete >= ans - 1 && p.anciennete <= ans);
 });
 
 test('dates du profil : valeurs invalides ignorées', () => {

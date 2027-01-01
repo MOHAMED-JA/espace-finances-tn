@@ -113,7 +113,7 @@
     var indice = PR.indice(anneeDepuis, an), prix = indice - 1;
     var arg = {
       type: rep.type, depuisLib: rep.depuis ? MOIS[rep.depuis.getMonth()] + " " + rep.depuis.getFullYear() : null, anneeDepuis: anneeDepuis,
-      prix: prix, pouvoirAchat: 1 / indice - 1, provisoire: !!(PR.PROVISOIRE && PR.PROVISOIRE[an]),
+      prix: prix, pouvoirAchat: 1 / indice - 1, provisoire: PR.estProvisoire(an),
       anciennete: rep.embauche ? duree(rep.embauche, m) : null,
       sansHausse: rep.type === "hausse" ? duree(rep.depuis, m) : null
     };

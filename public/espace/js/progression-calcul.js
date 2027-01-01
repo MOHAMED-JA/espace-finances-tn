@@ -16,7 +16,7 @@
 
   /* Inflation (variation annuelle moyenne des prix à la consommation, en %). */
   var INFLATION = { 2015: 4.4, 2016: 3.6, 2017: 5.3, 2018: 7.3, 2019: 6.7, 2020: 5.6, 2021: 5.7, 2022: 8.3, 2023: 9.3, 2024: 7.0, 2025: 5.3, 2026: 5.6 };
-  var PROVISOIRE = { 2026: "5,6 % sur un an en septembre 2026 ; remplacé par la moyenne de l'année en janvier 2027" };
+  var PROVISOIRE = { 2026: "5,6 % sur un an en novembre 2026 ; remplacé par la moyenne de l'année dès sa publication par l'INS" };
   var SOURCES = "Moyennes annuelles des prix à la consommation : INS (2019, 2022 à 2025), BCT (2021), Banque mondiale d'après l'INS (2015 à 2018, 2020).";
   var ANS = Object.keys(INFLATION).map(Number).sort(function (a, b) { return a - b; });
   var PREMIERE = ANS[0], DERNIERE = ANS[ANS.length - 1];
@@ -29,6 +29,8 @@
     if (annee < PREMIERE) return null;
     return INFLATION[annee] != null ? INFLATION[annee] : INFLATION[DERNIERE];
   }
+  /* Année dont la moyenne n'est pas encore publiée : valeur provisoire, ou dernière valeur connue reprise. */
+  function estProvisoire(annee) { return !!PROVISOIRE[annee] || annee > DERNIERE; }
   /* Rapport des niveaux de prix entre deux années (moyennes annuelles) : indice(2019, 2026) = prix 2026 / prix 2019. */
   function indice(de, a) {
     if (a === de) return 1;
@@ -74,7 +76,7 @@
       depuis: debut, brutDebut: brutDebut, brutFin: brutFin, hausse: hausse, prix: prix,
       pouvoirAchat: (1 + hausse) / (1 + prix) - 1,
       brutPourGarder: brutDebut * (1 + prix), manque: Math.max(0, brutDebut * (1 + prix) - brutFin),
-      provisoire: !!PROVISOIRE[an]
+      provisoire: estProvisoire(an)
     };
     var mois = moisEntre(premier.date, m);
     if (mois >= 12 && brutFin > brutDebut) res.moyenneHausse = Math.pow(brutFin / brutDebut, 12 / mois) - 1;
@@ -241,7 +243,7 @@
   }
 
   return {
-    INFLATION: INFLATION, PROVISOIRE: PROVISOIRE, SOURCES: SOURCES, TYPES: TYPES, NOMS_TYPES: NOMS_TYPES, MAX_OBJECTIFS: MAX_OBJECTIFS,
+    INFLATION: INFLATION, PROVISOIRE: PROVISOIRE, estProvisoire: estProvisoire, SOURCES: SOURCES, TYPES: TYPES, NOMS_TYPES: NOMS_TYPES, MAX_OBJECTIFS: MAX_OBJECTIFS,
     inflation: inflation, indice: indice, carriere: carriere, projection: projection,
     normaliserObjectif: normaliserObjectif, ciblePrecaution: ciblePrecaution, etatObjectif: etatObjectif,
     serie: serie, defis: defis, badges: badges, rappels: rappels, pct: pct
