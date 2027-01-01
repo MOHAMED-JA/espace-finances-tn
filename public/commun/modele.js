@@ -16,7 +16,7 @@
       court: "Salaire",
       chemin: "/outils/salaire/",
       separateur: "?",
-      description: "Brut, net, coût employeur, CNSS ou CNRPS, IRPP et CSS 2026."
+      description: "Brut, net, coût employeur, CNSS ou CNRPS, IRPP et CSS 2027."
     },
     assurance_vie: {
       cle: "assurance_vie",

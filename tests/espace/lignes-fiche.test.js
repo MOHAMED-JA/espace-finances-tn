@@ -31,17 +31,31 @@ test('moteur : retenues sociales déduites du revenu imposable, versements et re
 });
 
 test('exemple de la maquette : 3 200 DT brut, lignes de la fiche, impôt d\'Orbite puis aligné sur la fiche', () => {
-  const s = OC.salaire(profil({ lignesFiche: LIGNES }));
+  const s = OC.salaire(profil({ lignesFiche: LIGNES }), 2026);
   proche(s.resultat.annuel.cotisations / 12, 309.76);
   proche(s.resultat.annuel.irpp / 12, 549.931, 0.001, 'IRPP d\'Orbite');
   proche(s.resultat.annuel.css / 12, 12.941, 0.001, 'CSS');
   proche(s.netMensuel, 3200 - 309.76 - 110.4 - s.resultat.annuel.irpp / 12 - s.resultat.annuel.css / 12 + 60 - 136, 0.001);
   assert.equal(s.impotAligne, null);
-  const a = OC.salaire(profil({ lignesFiche: LIGNES, impotFiche: { actif: true, irpp: 531.25, css: 12.941, brut: 3200 } }));
+  const a = OC.salaire(profil({ lignesFiche: LIGNES, impotFiche: { actif: true, irpp: 531.25, css: 12.941, brut: 3200 } }), 2026);
   proche(a.netMensuel, 2159.649, 0.0006, 'net de la fiche');
   proche(a.impotAligne.ecart, s.resultat.annuel.irpp / 12 + s.resultat.annuel.css / 12 - 531.25 - 12.941, 1e-9);
   proche(a.impotMois, s.impotMois, 1e-9, "l'impôt d'Orbite reste celui du barème");
   proche(a.resultat.annuel.irpp, s.resultat.annuel.irpp, 1e-9);
+});
+
+test('impôt aligné : une fiche de 2026 est portée au taux de CSS de 2027, l\'écart d\'IRPP de l\'employeur est gardé', () => {
+  const f = { actif: true, irpp: 531.25, css: 12.941, brut: 3200 };
+  const p = profil({ lignesFiche: LIGNES, impotFiche: f });
+  assert.equal(p.impotFiche.annee, 2026, 'alignement enregistré sans année : 2026');
+  const a = OC.salaire(p, 2026), b = OC.salaire(p, 2027), o26 = OC.salaire(profil({ lignesFiche: LIGNES }), 2026), o27 = OC.salaire(profil({ lignesFiche: LIGNES }), 2027);
+  proche(b.impotAligne.ecart, a.impotAligne.ecart, 1e-9, 'même écart');
+  proche(a.netMensuel - b.netMensuel, o26.netMensuel - o27.netMensuel, 1e-9, 'baisse du net = hausse de la CSS');
+  proche(b.impotAligne.css, 25.882, 0.0005, 'CSS au taux de 2027');
+  assert.equal(b.impotAligne.cssFiche, 12.941);
+  /* Fiche de 2027 : ses montants sont repris tels quels. */
+  const c = OC.salaire(profil({ lignesFiche: LIGNES, impotFiche: Object.assign({}, f, { css: 25.882, annee: 2027 }) }), 2027);
+  proche(c.impotAligne.css, 25.882, 1e-9, 'fiche de 2027');
 });
 
 test('impôt aligné : seulement pour le brut de la fiche, salarié, interrupteur actif', () => {
@@ -64,7 +78,7 @@ test('profil : lignes normalisées (16 au plus, libellé nettoyé, montants born
   assert.deepEqual(p.lignesFiche.gains, []);
   assert.deepEqual(p.lignesFiche.nettes, []);
   assert.ok(!('autre' in p.lignesFiche));
-  assert.deepEqual(p.impotFiche, { actif: true, irpp: 0, css: 0, brut: 3200 });
+  assert.deepEqual(p.impotFiche, { actif: true, irpp: 0, css: 0, brut: 3200, annee: 2026 });
   assert.deepEqual(OC.normaliser({}).lignesFiche, { sociales: [], gains: [], nettes: [] });
 });
 
@@ -131,7 +145,7 @@ test('lignes datées : chaque mois garde ses montants (paie de l\'année, impôt
   proche(pa.lignes[0].net, pa.lignes[8].net, 0.0005, 'janvier = septembre');
   const sa = OC.salaireAnnee(p, M);
   assert.ok(sa && sa.varie, 'année calculée mois par mois');
-  proche(sa.parMois[9].netMensuel, OC.salaire(OC.profilAuMois(p, 2026, 9)).netMensuel, 1e-9);
+  proche(sa.parMois[9].netMensuel, OC.salaire(OC.profilAuMois(p, 2026, 9), 2026).netMensuel, 1e-9);
   /* Le mois en cours suit la ligne du mois : octobre. */
   proche(OC.salaire(OC.profilAuMois(p, 2026, 9)).netMensuel, OC.salaire(profil({ lignesFiche: { nettes: [{ libelle: 'x', montant: 123 }] } })).netMensuel, 1e-9);
 });

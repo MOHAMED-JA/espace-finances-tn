@@ -76,10 +76,10 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.goto(base + "/");
     await page.waitForFunction(() => document.getElementById("net").textContent.trim() !== "—");
     const net = (await page.textContent("#net")).replace(/\s/g, "");
-    assert(net === "1862,018DT", "net affiché : " + net);
+    assert(net === "1851,770DT", "net affiché : " + net);
     assert((await page.textContent("#tranche")).replace(/\s/g, "") === "30%", "tranche");
     await page.fill("#brut", "3000");
-    await page.waitForFunction(() => !/1\s?862,018/.test(document.getElementById("net").textContent));
+    await page.waitForFunction(() => !/1\s?851,770/.test(document.getElementById("net").textContent));
     await page.check('input[name="secteur"][value="public"]', { force: true });
     assert((await page.textContent("#lib-caisse")) === "CNRPS");
     assert((await page.textContent("#titre-heros")).includes("Votre salaire au centre."), "titre");
@@ -170,12 +170,12 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     /* Salaire : 2 500 DT → net de l'accueil ; chef de famille + 2 enfants fait monter le net ; pont recalculé. */
     await page.goto(base + "/salaire-net-tunisie");
     await page.waitForFunction(() => window.PagesCalcul);
-    assert((await ent(page)).replace(/\s/g, "") === "1849,310DT", "net 2 500 DT : " + (await ent(page)));
+    assert((await ent(page)).replace(/\s/g, "") === "1838,853DT", "net 2 500 DT : " + (await ent(page)));
     assert(await page.isDisabled("[data-pas='1']"), "compteur d'enfants bloqué tant que « Chef de famille » n'est pas coché");
     await page.check("input[name=chef]", { force: true });
     await page.waitForFunction(() => !document.querySelector("[data-pas='1']").disabled);
     await page.click("[data-pas='1']"); await page.click("[data-pas='1']");
-    await page.waitForFunction(() => document.querySelector(".grand").textContent.replace(/\s/g, "") !== "1849,310DT");
+    await page.waitForFunction(() => document.querySelector(".grand").textContent.replace(/\s/g, "") !== "1838,853DT");
     const attendu = await page.evaluate(() => { const a = PagesCalcul.affichage("salaire", { montant: 2500, chef: true, enfants: 2 }, new Date()); return a.net_ent + a.net_dec; });
     assert((await ent(page)) === attendu, "net chef de famille 2 enfants = moteur");
     await page.fill("#montant", "4000");
@@ -564,7 +564,7 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
   await etape("salaire : module prérempli, augmentation et changement de tranche", async () => {
     await page.click('.rail a[data-vue="salaire"]');
     await page.waitForSelector("#vue-salaire:not([hidden])");
-    await page.waitForFunction(() => /1\s?856,935/.test(document.getElementById("montant-lu").textContent));
+    await page.waitForFunction(() => /1\s?846,603/.test(document.getElementById("montant-lu").textContent));
     await partie(page, "salaire", "hausse");
     await page.evaluate(() => { const c = document.getElementById("hausse"); c.value = "100"; c.dispatchEvent(new Event("input", { bubbles: true })); });
     await page.waitForFunction(() => document.getElementById("verdict-tranche").textContent.includes("restez"));
@@ -2086,12 +2086,12 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.waitForFunction(() => /110,400/.test(document.querySelector('[data-total="sociales"]').textContent));
     const sansAligne = await page.evaluate(() => window.OrbiteCalcul.salaire(window.Orbite.profil()).netMensuel);
     await page.waitForFunction(() => window.Orbite.profil().lignesFiche.nettes.length === 1);
-    assert(Math.abs(await page.evaluate(() => window.OrbiteCalcul.salaire(window.Orbite.profil()).netMensuel) - (3200 - 309.76 - 110.4 - 549.931 - 12.941 + 60 - 136)) < 0.002, "net avec les lignes, impôt d'Orbite : " + sansAligne);
+    assert(Math.abs(await page.evaluate(() => window.OrbiteCalcul.salaire(window.Orbite.profil()).netMensuel) - (3200 - 309.76 - 110.4 - 549.931 - 25.882 + 60 - 136)) < 0.002, "net avec les lignes, impôt d'Orbite : " + sansAligne);
     /* Impôt aligné sur la fiche : IRPP et CSS de la fiche, écart affiché, net exact. */
     await page.check("#lf-aligne", { force: true });
     await page.waitForSelector("#lf-impot:not([hidden])");
-    await page.fill("#lf-irpp", "531,250"); await page.fill("#lf-css", "12,941");
-    await page.waitForFunction(() => /2\s?159,649/.test(document.getElementById("lf-resume").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 8000 });
+    await page.fill("#lf-irpp", "531,250"); await page.fill("#lf-css", "25,882");
+    await page.waitForFunction(() => /2\s?146,708/.test(document.getElementById("lf-resume").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 8000 });
     assert(/549,931/.test(await page.textContent("#lf-ecart")) && /18,680/.test(await page.textContent("#lf-ecart")), "écart avec le calcul d'Orbite : " + await page.textContent("#lf-ecart"));
     /* Conservé après rechargement. */
     await page.waitForTimeout(1200);
@@ -2105,11 +2105,11 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.evaluate(() => window.ModuleSalaire.depuisProfil(window.Orbite.profil()));
     await page.waitForSelector("#fiche-salaire:not([hidden])");
     const det = (await page.textContent("#tableau-detail")).replace(/[\u00a0\u202f]/g, " ");
-    assert(/Retraite complémentaire/.test(det) && /Assurance auto/.test(det) && /Écart avec l'impôt retenu sur votre fiche/.test(det) && /2 159,649/.test(det), "détail du module Salaire");
-    await page.waitForFunction(() => /2\s?159,649/.test(document.getElementById("montant-lu").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 5000 });
+    assert(/Retraite complémentaire/.test(det) && /Assurance auto/.test(det) && /Écart avec l'impôt retenu sur votre fiche/.test(det) && /2 146,708/.test(det), "détail du module Salaire");
+    await page.waitForFunction(() => /2\s?146,708/.test(document.getElementById("montant-lu").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 5000 });
     /* Comparaison d'offres : à barèmes égaux, sans les lignes de l'employeur actuel. */
     const offre = await page.evaluate(() => window.OrbiteCalcul.salaire(window.OrbiteCalcul.normaliser(Object.assign({}, window.Orbite.profil(), { lignesFiche: {}, impotFiche: {} }))).netMensuel);
-    assert(offre > 2159.649, "sans les lignes, le net est plus élevé");
+    assert(offre > 2146.708, "sans les lignes, le net est plus élevé");
     /* Lignes datées : nouveau montant à partir du mois en cours, puis changement à venir annulé, puis retrait. */
     await page.goto(base + "/espace/#profil?section=salaire");
     await page.waitForSelector('#lf-bloc .lf__ligne[data-g="nettes"]', { state: "visible" });

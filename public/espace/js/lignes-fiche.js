@@ -118,7 +118,8 @@
         ecart.hidden = false;
         var e = a.ecart, abs = dt(Math.abs(e));
         ecart.innerHTML = "Calcul d'Orbite : <b>" + dt(a.irppOrbite) + " DT</b> d'IRPP et " + dt(a.cssOrbite) + " DT de CSS. " +
-          (Math.abs(e) < 0.0005 ? "Votre fiche retient exactement le même impôt." : "Votre employeur retient <b>" + abs + " DT " + (e > 0 ? "de moins" : "de plus") + "</b> ce mois-ci (régularisation sur les primes de l'année, en général).");
+          (Math.abs(e) < 0.0005 ? "Votre fiche retient exactement le même impôt." : "Votre employeur retient <b>" + abs + " DT " + (e > 0 ? "de moins" : "de plus") + "</b> ce mois-ci (régularisation sur les primes de l'année, en général).") +
+          (Math.abs(a.css - a.cssFiche) >= 0.0005 ? " La CSS de votre fiche de " + a.annee + " est portée au taux de cette année : " + dt(a.css) + " DT." : "");
       } else if (etat.impot.irpp + etat.impot.css > 0) {
         ecart.hidden = false;
         ecart.textContent = "Votre salaire brut n'est plus celui de cette fiche : Orbite reprend son propre calcul de l'impôt. Saisissez l'IRPP et la CSS de votre nouvelle fiche.";
@@ -144,6 +145,8 @@
     var c = doc.getElementById("lf-aligne");
     etat.impot.actif = !!(c && c.checked);
     var ir = lire((doc.getElementById("lf-irpp") || {}).value), cs = lire((doc.getElementById("lf-css") || {}).value);
+    /* Montants ressaisis : ceux d'une fiche de cette année (taux de CSS). */
+    if (Math.abs((ir || 0) - etat.impot.irpp) >= 0.0005 || Math.abs((cs || 0) - etat.impot.css) >= 0.0005) etat.impot.annee = new Date().getFullYear();
     etat.impot.irpp = ir || 0; etat.impot.css = cs || 0;
   }
   function ligneDe(el) { var d = el.closest(".lf__ligne") || el.closest(".lf__info") && el.closest(".lf__info").previousElementSibling; return d ? { g: d.getAttribute("data-g"), i: Number(d.getAttribute("data-i")), div: d } : null; }

@@ -59,7 +59,7 @@ test('chaque valeur affichée (data-v) est fournie par le calcul, et les pages s
 
 test('le chiffre de la page salaire est celui du moteur (et de l\'accueil)', () => {
   const html = pages['salaire-net-tunisie.html'];
-  assert.match(html, /<span data-v="net_ent">1 849<\/span><small data-v="net_dec">,310 DT<\/small>/);
+  assert.match(html, /<span data-v="net_ent">1 838<\/span><small data-v="net_dec">,853 DT<\/small>/);
 });
 
 test('en-têtes de sécurité : une CSP pour chaque page publique, avec et sans .html', () => {

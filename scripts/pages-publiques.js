@@ -23,7 +23,7 @@ const OC = require("../public/espace/js/orbite-calcul.js");
 const CPJ_IRA = require("../public/moteurs/credit/projets.js").IRA_PCT;
 
 /* Date des chiffres écrits dans le HTML (âges d'exemple, jours restants, année de départ). */
-const DATE_PAGES = new Date(2026, 9, 12);
+const DATE_PAGES = new Date(2027, 0, 1);
 const SITE = "https://espace-finances-tn.jaouadimohamedaziz.workers.dev";
 const LINKEDIN = "https://www.linkedin.com/in/mohamed-aziz-jaouadi-%D9%85%D8%AD%D9%85%D8%AF-%D8%B9%D8%B2%D9%8A%D8%B2-%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%AF%D9%8A-%C2%AEpsm-i-%C2%AEpspo-l-%C2%AEistqb-851009115/";
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

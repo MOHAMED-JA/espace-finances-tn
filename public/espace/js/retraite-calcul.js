@@ -15,7 +15,7 @@
 })(typeof self !== "undefined" ? self : this, function (OC, CP) {
   "use strict";
 
-  var SMIG = 554.736;  /* SMIG mensuel 48 h, 2026 (décret n° 2026-67) */
+  var SMIG = 582.4;  /* SMIG mensuel 48 h, 2027 (décret n° 2026-67) */
   var REGLES = {
     smig: SMIG,
     cnss: { ageLegal: 60, ageMin: 55, ageMax: 65, moisMin: 120, moisAnticipe: 360, tauxBase: 40, trimBase: 40, parTrimestre: 0.5, tauxMax: 80, anneesReference: 10, plafondSmig: 6, reductionParAn: 2 },

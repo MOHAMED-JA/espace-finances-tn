@@ -22,7 +22,7 @@ const FICHE = [
 
 /* Fiche construite avec le calcul d'Orbite lui-même (doit être jugée cohérente). */
 function ficheExacte(profil, base, primes) {
-  const s = OC.salaire(OC.normaliser(Object.assign(OC.profilParDefaut(), profil, { montant: base, sens: 'brut', periode: 'mensuel', primesImposables: primes })));
+  const s = OC.salaire(OC.normaliser(Object.assign(OC.profilParDefaut(), profil, { montant: base, sens: 'brut', periode: 'mensuel', primesImposables: primes })), 2026); /* fiche de mars 2026 */
   const a = s.resultat.annuel, f = (v) => (v / 12).toFixed(3).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return { s, lignes: ['Bulletin de paie du mois de mars 2026', 'Salaire de base  ' + f(base * 12), 'Prime de rendement  ' + f(primes * 12),
     'Total brut  ' + f(a.brutTotal), 'Cotisations sociales  ' + f(a.cotisations), 'Retenue à la source IRPP  ' + f(a.irpp),
@@ -92,7 +92,7 @@ test('contrôle sans retenue ni net : « rien à comparer », jamais « cohéren
 
 test('secteur public : CNRPS sur trois lignes additionnées, colonnes patronales ignorées', () => {
   const p = Object.assign(OC.profilParDefaut(), { secteur: 'public', montant: 2000, primesImposables: 400 });
-  const a = OC.salaire(OC.normaliser(p)).resultat.annuel, m = (v) => (v / 12).toFixed(3).replace('.', ',');
+  const a = OC.salaire(OC.normaliser(p), 2026).resultat.annuel, m = (v) => (v / 12).toFixed(3).replace('.', ',');
   const lignes = ['Ministère fictif — État de salaire  Mois : 05/2026', 'Traitement de base  2000,000', 'Indemnité de rendement  400,000', 'Total brut  2400,000',
     'Retenue CNRPS retraite  2400,000  9,20 %  220,800  14,50 %  348,000', 'CNAM assurance maladie  2400,000  2,75 %  66,000  4,00 %  96,000', 'Capital décès  2400,000  1 %  24,000',
     'IRPP  ' + m(a.irpp), 'CSS  ' + m(a.css), 'Net à payer  ' + m(a.netAPayer)];
@@ -226,7 +226,7 @@ test('autres lignes : contrôle avec les retenues déduites de l\'impôt, puis p
   assert.deepEqual(lf.gains.map((x) => x.montant), [60]);
   assert.deepEqual(lf.nettes.map((x) => x.libelle), ['Cotisation syndicale', 'Assurance auto']);
   assert.ok(ap.partiel.credits.some((c) => c.libelle === 'Prêt exceptionnel' && c.mensualite === 350), 'prêt ajouté aux crédits');
-  assert.deepEqual(ap.partiel.impotFiche, { actif: true, irpp: 480, css: 13, brut: 3000 });
+  assert.deepEqual(ap.partiel.impotFiche, { actif: true, irpp: 480, css: 13, brut: 3000, annee: 2026 });
   /* Net d'Orbite avec ces réglages = net de la fiche avant le prêt. */
   const n = FC.netApres(v, ap.partiel, profil, 350);
   assert.ok(n.egal, JSON.stringify(n));

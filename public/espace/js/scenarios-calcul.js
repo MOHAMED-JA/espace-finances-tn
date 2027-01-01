@@ -73,11 +73,11 @@
     function salaireAu(t) {
       var d = new Date(m.getFullYear(), m.getMonth() + t, 1);
       var h = OC.salaireEnVigueur(pH, d.getFullYear(), d.getMonth()) || p, f = familleAu(Math.max(0, t));
-      /* Retraité : l'abattement dépend de l'année (loi de finances 2026). */
-      var an = p.activite === "retraite" ? d.getFullYear() : 0;
+      /* L'année compte : taux de CSS du salarié, abattement du retraité (loi de finances 2026). */
+      var an = d.getFullYear();
       var pm = OC.profilAuMois(p, d.getFullYear(), d.getMonth());
       var cle = [h.montant, h.sens, h.periode, f.situation, f.chefDeFamille, f.enfants, an, OC.signatureFiche(pm)].join("|");
-      return cache[cle] || (cache[cle] = OC.salaire(Object.assign({}, pm, { montant: h.montant, sens: h.sens, periode: h.periode }, f), an || undefined));
+      return cache[cle] || (cache[cle] = OC.salaire(Object.assign({}, pm, { montant: h.montant, sens: h.sens, periode: h.periode }, f), an));
     }
 
     /* Crédits : ceux du profil (modèle de Mon orbite), moins ceux remboursés par anticipation, plus les nouveaux. */
