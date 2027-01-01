@@ -34,14 +34,15 @@ test('CNSS à 60 ans (maquette) : 142 trimestres, 80 %, plafond 6 SMIG, écart e
   assert.equal(e.caisse, 'cnss');
   assert.equal(e.trimestres, 142);
   assert.equal(e.taux, 80);
-  proche(e.reference, 6 * 554.736, 0.001);
-  proche(e.depassePlafond, 5500 - 6 * 554.736, 0.001);
-  proche(e.brut, 2662.733, 0.01);
-  proche(e.net, 2388.8, 0.2);
+  proche(e.reference, 6 * 582.4, 0.001);
+  proche(e.depassePlafond, 5500 - 6 * 582.4, 0.001);
+  proche(e.brut, 2795.52, 0.01);
+  /* 2 795,52 − 4 % ; abattement 50 % ; − 300 DT (chef de famille) ; IRPP 183,379 par mois. */
+  proche(e.net, 2500.32, 0.01);
   proche(e.cible, e.netActuel * 0.8, 1e-9);
-  proche(e.ecart, 509.4, 0.5);
+  proche(e.ecart, 397.9, 0.5);
   proche(e.capital, R.capitalRente(e.ecart, 20, 2), 1e-6);
-  proche(e.mensuel, 403, 1);
+  proche(e.mensuel, 315, 1);
   assert.equal(e.depart.getFullYear(), 2044);
   assert.equal(e.tauxMaxLe.getFullYear(), 2038);
 });
@@ -89,7 +90,7 @@ test('salaire net converti, primes comprises dans le brut moyen ; hausse réelle
 test('minimum de pension : 2/3 du SMIG', () => {
   const p = leila({ montant: 400 }), e = R.estimer(p, sy(p), { age: 60, maintenant: M });
   assert.ok(e.auMinimum);
-  proche(e.brut, 554.736 * 2 / 3, 1e-6);
+  proche(e.brut, 582.4 * 2 / 3, 1e-6);
 });
 
 test('états : retraité, date de naissance manquante, carrière inconnue ; bornes sans âge passé', () => {

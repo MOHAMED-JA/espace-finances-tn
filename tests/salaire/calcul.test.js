@@ -7,7 +7,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const P = require("../../public/moteurs/salaire/parametres.js");
+const P27 = require("../../public/moteurs/salaire/parametres.js");
+/* Exemples calculés à la main sur l'année 2026 (CSS à 0,5 %) : le moteur reçoit ces paramètres de 2026, quelle que soit l'année en cours. */
+const P = Object.assign({}, P27, { annee: 2026 });
 const C = require("../../public/moteurs/salaire/calcul.js");
 
 const TOL = 0.0005; // un demi-millime
@@ -20,8 +22,10 @@ function proche(reel, attendu, message, tolerance = TOL) {
 }
 
 /* ------------------------------------------------------------------ */
-test("paramètres : barème croissant, taux cohérents, année 2026", () => {
-  assert.equal(P.annee, 2026);
+test("paramètres : barème croissant, taux cohérents, année 2027", () => {
+  assert.equal(P27.annee, 2027);
+  proche(P27.reperes.smigMensuel48h, 582.4, "SMIG 48 h de 2027");
+  proche(P27.reperes.smigMensuel40h, 493.304, "SMIG 40 h de 2027");
   const b = P.irpp.bareme;
   assert.equal(b[0].de, 0);
   for (let i = 1; i < b.length; i++) {
@@ -88,8 +92,8 @@ test("saisie annuelle = saisie mensuelle × 12", () => {
 });
 
 /* ------------------------------------------------------------------ */
-test("cas limite : SMIG 48 h (554,736 DT/mois), célibataire", () => {
-  const a = C.calculerDepuisBrut({ montant: P.reperes.smigMensuel48h, periode: "mensuel" }, P).annuel;
+test("cas limite : SMIG 48 h de 2026 (554,736 DT/mois), célibataire", () => {
+  const a = C.calculerDepuisBrut({ montant: 554.736, periode: "mensuel" }, P).annuel;
   const brut = 554.736 * 12;               // 6 656,832
   const cnss = brut * 0.0968;              // 644,3813…
   const rn = (brut - cnss) * 0.9;          // 5 411,2056…
@@ -338,4 +342,15 @@ test("Coût employeur : charges légales, fiche habituelle et autres charges de 
   const rep = C.repartitionCoutEmployeur(avec.annee);
   proche(rep.caisse.dontComplementaire, 2640, "protection complémentaire dans la répartition");
   proche(rep.salarie.part + rep.caisse.part + rep.etat.part, 1, "répartition complète", 1e-9);
+});
+
+test("année 2027 (LF 2027) : CSS à 1 %, barème IRPP et cotisations inchangés, calcul détaillé à la main", () => {
+  const a = C.calculerDepuisBrut({ montant: 2500, periode: "mensuel", chefDeFamille: true, enfants: 2 }, P27).annuel;
+  // Mêmes étapes qu'en 2026 : imposable 24 596 ; IRPP 3 250 + 4 596 × 30 % = 4 628,8 ; CSS 24 596 × 1 % = 245,96
+  proche(a.revenuImposable, 24596, "revenu imposable");
+  proche(a.irpp, 4628.8, "IRPP");
+  proche(a.css, 245.96, "CSS");
+  proche(a.netAPayer, 30000 - 2904 - 4628.8 - 245.96, "net annuel");
+  [2023, 2024, 2025, 2026].forEach((an) => assert.equal(C.tauxCss(P27, an), 0.005, String(an)));
+  [2027, 2028].forEach((an) => assert.equal(C.tauxCss(P27, an), 0.01, String(an)));
 });

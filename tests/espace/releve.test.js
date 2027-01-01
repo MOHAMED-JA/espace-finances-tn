@@ -86,6 +86,21 @@ test('relevé de décembre lu en janvier : dates sans année ramenées à l\'ann
   assert.equal(ops[0].date, '2026-12-28');
 });
 
+test('relevé à cheval sur deux années : le solde du 31/12 n\'envoie pas janvier un an en arrière', () => {
+  const s = (d, v) => ({ cellules: ['Solde au ' + d, v] }), o = (d, v) => ({ cellules: [d, 'CB AZIZA', v] });
+  const dates = (l, m) => R.depuisLignes(l, new Date(m + 'T12:00:00')).map((x) => x.date);
+  assert.deepEqual(dates([s('31/12/2026', '1 000,000'), o('02/01', '10,000'), o('25/01', '20,000')], '2027-01-01'), ['2027-01-02', '2027-01-25']);
+  assert.deepEqual(dates([s('31/12/2026', '1 000,000'), o('02/01', '10,000')], '2027-02-10'), ['2027-01-02']);
+  assert.deepEqual(dates([s('30/11/2026', '1 000,000'), o('05/12', '10,000'), o('04/01', '20,000')], '2027-01-15'), ['2026-12-05', '2027-01-04']);
+  /* Solde de clôture en tête, opérations du plus récent au plus ancien : inchangé. */
+  assert.deepEqual(dates([s('31/12/2026', '1 000,000'), o('30/12', '10,000'), o('05/01', '20,000')], '2027-01-15'), ['2026-12-30', '2026-01-05']);
+  /* Relevé ancien relu plus tard. */
+  assert.deepEqual(dates([s('31/12/2025', '1 000,000'), o('02/01', '10,000')], '2026-10-28'), ['2026-01-02']);
+  /* Solde daté repris au bon jour. */
+  const r = R.depuisLignes([s('31/12/2026', '1 000,000'), o('02/01', '10,000'), s('31/01', '990,000')], new Date('2027-02-01T12:00:00'));
+  assert.deepEqual(r.soldes.map((x) => x.d), ['2026-12-31', '2027-01-31']);
+});
+
 test('enveloppes : mémoire d\'abord, mensualité d\'un crédit, mots tunisiens, entrées ignorées, Divers par défaut', () => {
   const credits = [{ mensualite: 650 }];
   const cat = (libelle, montant = 10, sens = 'debit', mem) => R.categoriser({ libelle, montant, sens }, mem, credits);

@@ -27,7 +27,7 @@ test('demandeur, revenus retenus (net de l\'année ÷ 12) et crédit en cours au
   assert.equal(d.demandeur.dateNaissance, '14/03/1988');
   assert.equal(d.demandeur.age, 38);
   assert.equal(d.demandeur.employeur, 'Société Exemple SA');
-  assert.equal(d.demandeur.anciennete, 12);
+  assert.equal(d.demandeur.anciennete, OC.normaliser(PROFIL).anciennete); /* comptée à la date du jour : pas de nombre figé */
   assert.equal(d.demandeur.telephone, '+216 20 000 000');
   proche(d.revenus.netMensuel, 2161.884);
   proche(d.revenus.retenu, 2161.884);

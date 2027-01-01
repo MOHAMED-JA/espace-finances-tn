@@ -31,8 +31,8 @@ test('période : année en cours jusqu\'à aujourd\'hui (salaire du mois à part
 
 test('salaire : mois par mois avec la hausse d\'avril, retenues qui s\'additionnent', () => {
   const s = A.salaire(OC.normaliser(Object.assign(OC.profilParDefaut(), PROFIL)), A.periode(new Date(2027, 0, 10)));
-  const avant = OC.salaire(OC.normaliser(Object.assign(OC.profilParDefaut(), PROFIL, { montant: 2800 })));
-  const apres = OC.salaire(OC.normaliser(Object.assign(OC.profilParDefaut(), PROFIL, { montant: 3000 })));
+  const avant = OC.salaire(OC.normaliser(Object.assign(OC.profilParDefaut(), PROFIL, { montant: 2800 })), 2026);
+  const apres = OC.salaire(OC.normaliser(Object.assign(OC.profilParDefaut(), PROFIL, { montant: 3000 })), 2026);
   proche(s.net, avant.netAnnuel * 3 / 12 + apres.netAnnuel * 9 / 12);
   proche(s.brut, 2800 * 3 + 3000 * 9);
   proche(s.brut - s.cotisations - s.impot, s.net, 0.01);

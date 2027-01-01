@@ -132,10 +132,11 @@
   /* Profil vu un mois donné : ses lignes de fiche sont celles de ce mois (paie mois par mois, Mon année, hausses futures). */
   function profilAuMois(p, annee, mois0) { return Object.assign({}, p, familleAuMois(p, annee, mois0), { _moisFiche: cleMois(annee, mois0) }); }
   function signatureFiche(p) { var l = lignesAuMois(p); return GROUPES_FICHE.map(function (g) { return l[g].reduce(function (t, x) { return t + x.montant; }, 0).toFixed(3); }).join("/"); }
-  /* Impôt aligné : IRPP et CSS retenus sur la fiche, pour le brut mensuel de cette fiche (au-delà, le calcul d'Orbite reprend). */
+  /* Impôt aligné : IRPP et CSS retenus sur la fiche, pour le brut mensuel de cette fiche (au-delà, le calcul d'Orbite reprend).
+     annee : année de la fiche (taux de CSS) ; les alignements enregistrés sans année datent tous de 2026. */
   function normaliserImpotFiche(v) {
     var x = v && typeof v === "object" ? v : {};
-    return { actif: !!x.actif, irpp: nombre(x.irpp, 0, 0, 1e5), css: nombre(x.css, 0, 0, 1e4), brut: nombre(x.brut, 0, 0, 1e7) };
+    return { actif: !!x.actif, irpp: nombre(x.irpp, 0, 0, 1e5), css: nombre(x.css, 0, 0, 1e4), brut: nombre(x.brut, 0, 0, 1e7), annee: entier(x.annee, 2026, 2000, 2100) };
   }
 
   /* Échéances restantes d'après la date de début et la durée (12 échéances par an, la première le mois suivant le déblocage). */
@@ -490,13 +491,16 @@
     return e;
   }
   /* Calcul de l'année, impôt aligné sur la fiche quand il s'applique : même brut mensuel que la fiche (au millime),
-     salarié. L'écart (impôt d'Orbite d'un mois habituel − IRPP et CSS de la fiche) s'ajoute au net de chaque mois. */
+     salarié. L'écart (impôt d'Orbite d'un mois habituel − IRPP et CSS de la fiche) s'ajoute au net de chaque mois.
+     Fiche d'une autre année : sa CSS est portée au taux de l'année calculée (0,5 % en 2026, 1 % en 2027). */
   function calculAligne(entree, impotFiche) {
     var av = C.calculerAvecVersements(entree, P), f = impotFiche;
     if (!f || !f.actif || !(f.brut > 0) || !(f.irpp + f.css > 0) || entree.periode === "annuel" || Math.abs(av.versements.brutMensuel - f.brut) >= 0.0005) return { av: av, entree: entree, aligne: null };
-    var mt = av.moisType.annuel, irppO = mt.irpp / 12, cssO = mt.css / 12, ecart = irppO + cssO - f.irpp - f.css;
+    var mt = av.moisType.annuel, irppO = mt.irpp / 12, cssO = mt.css / 12;
+    var t = C.tauxCss(P, entree.annee || P.annee), t0 = C.tauxCss(P, f.annee || entree.annee || P.annee), cssF = f.css + (t > 0 ? cssO * (1 - t0 / t) : 0);
+    var ecart = irppO + cssO - f.irpp - cssF;
     var e2 = Object.assign({}, entree, { ajustementImpot: ecart });
-    return { av: C.calculerAvecVersements(e2, P), entree: e2, aligne: { irpp: f.irpp, css: f.css, irppOrbite: irppO, cssOrbite: cssO, ecart: ecart } };
+    return { av: C.calculerAvecVersements(e2, P), entree: e2, aligne: { irpp: f.irpp, css: cssF, cssFiche: f.css, annee: f.annee || null, irppOrbite: irppO, cssOrbite: cssO, ecart: ecart } };
   }
 
   /* Entrée « brut » équivalente du moteur de salaire (le net saisi est d'abord converti).

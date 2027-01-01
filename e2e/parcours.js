@@ -76,10 +76,10 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.goto(base + "/");
     await page.waitForFunction(() => document.getElementById("net").textContent.trim() !== "—");
     const net = (await page.textContent("#net")).replace(/\s/g, "");
-    assert(net === "1862,018DT", "net affiché : " + net);
+    assert(net === "1851,770DT", "net affiché : " + net);
     assert((await page.textContent("#tranche")).replace(/\s/g, "") === "30%", "tranche");
     await page.fill("#brut", "3000");
-    await page.waitForFunction(() => !/1\s?862,018/.test(document.getElementById("net").textContent));
+    await page.waitForFunction(() => !/1\s?851,770/.test(document.getElementById("net").textContent));
     await page.check('input[name="secteur"][value="public"]', { force: true });
     assert((await page.textContent("#lib-caisse")) === "CNRPS");
     assert((await page.textContent("#titre-heros")).includes("Votre salaire au centre."), "titre");
@@ -170,12 +170,12 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     /* Salaire : 2 500 DT → net de l'accueil ; chef de famille + 2 enfants fait monter le net ; pont recalculé. */
     await page.goto(base + "/salaire-net-tunisie");
     await page.waitForFunction(() => window.PagesCalcul);
-    assert((await ent(page)).replace(/\s/g, "") === "1849,310DT", "net 2 500 DT : " + (await ent(page)));
+    assert((await ent(page)).replace(/\s/g, "") === "1838,853DT", "net 2 500 DT : " + (await ent(page)));
     assert(await page.isDisabled("[data-pas='1']"), "compteur d'enfants bloqué tant que « Chef de famille » n'est pas coché");
     await page.check("input[name=chef]", { force: true });
     await page.waitForFunction(() => !document.querySelector("[data-pas='1']").disabled);
     await page.click("[data-pas='1']"); await page.click("[data-pas='1']");
-    await page.waitForFunction(() => document.querySelector(".grand").textContent.replace(/\s/g, "") !== "1849,310DT");
+    await page.waitForFunction(() => document.querySelector(".grand").textContent.replace(/\s/g, "") !== "1838,853DT");
     const attendu = await page.evaluate(() => { const a = PagesCalcul.affichage("salaire", { montant: 2500, chef: true, enfants: 2 }, new Date()); return a.net_ent + a.net_dec; });
     assert((await ent(page)) === attendu, "net chef de famille 2 enfants = moteur");
     await page.fill("#montant", "4000");
@@ -564,7 +564,7 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
   await etape("salaire : module prérempli, augmentation et changement de tranche", async () => {
     await page.click('.rail a[data-vue="salaire"]');
     await page.waitForSelector("#vue-salaire:not([hidden])");
-    await page.waitForFunction(() => /1\s?856,935/.test(document.getElementById("montant-lu").textContent));
+    await page.waitForFunction(() => /1\s?846,603/.test(document.getElementById("montant-lu").textContent));
     await partie(page, "salaire", "hausse");
     await page.evaluate(() => { const c = document.getElementById("hausse"); c.value = "100"; c.dispatchEvent(new Event("input", { bubbles: true })); });
     await page.waitForFunction(() => document.getElementById("verdict-tranche").textContent.includes("restez"));
@@ -575,6 +575,7 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
   });
 
   await etape("salaire : enregistrement depuis la barre du haut", async () => {
+    await page.waitForTimeout(600); /* le signalement « modifié » de l'étape d'avant part 400 ms après la dernière saisie */
     await page.click("#enregistrer");
     await page.waitForSelector("#dlg-enregistrer[open]");
     assert((await page.inputValue("#enr-nom")).startsWith("Salaire 2"), "nom par défaut");
@@ -2086,12 +2087,12 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.waitForFunction(() => /110,400/.test(document.querySelector('[data-total="sociales"]').textContent));
     const sansAligne = await page.evaluate(() => window.OrbiteCalcul.salaire(window.Orbite.profil()).netMensuel);
     await page.waitForFunction(() => window.Orbite.profil().lignesFiche.nettes.length === 1);
-    assert(Math.abs(await page.evaluate(() => window.OrbiteCalcul.salaire(window.Orbite.profil()).netMensuel) - (3200 - 309.76 - 110.4 - 549.931 - 12.941 + 60 - 136)) < 0.002, "net avec les lignes, impôt d'Orbite : " + sansAligne);
+    assert(Math.abs(await page.evaluate(() => window.OrbiteCalcul.salaire(window.Orbite.profil()).netMensuel) - (3200 - 309.76 - 110.4 - 549.931 - 25.882 + 60 - 136)) < 0.002, "net avec les lignes, impôt d'Orbite : " + sansAligne);
     /* Impôt aligné sur la fiche : IRPP et CSS de la fiche, écart affiché, net exact. */
     await page.check("#lf-aligne", { force: true });
     await page.waitForSelector("#lf-impot:not([hidden])");
-    await page.fill("#lf-irpp", "531,250"); await page.fill("#lf-css", "12,941");
-    await page.waitForFunction(() => /2\s?159,649/.test(document.getElementById("lf-resume").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 8000 });
+    await page.fill("#lf-irpp", "531,250"); await page.fill("#lf-css", "25,882");
+    await page.waitForFunction(() => /2\s?146,708/.test(document.getElementById("lf-resume").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 8000 });
     assert(/549,931/.test(await page.textContent("#lf-ecart")) && /18,680/.test(await page.textContent("#lf-ecart")), "écart avec le calcul d'Orbite : " + await page.textContent("#lf-ecart"));
     /* Conservé après rechargement. */
     await page.waitForTimeout(1200);
@@ -2105,11 +2106,11 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.evaluate(() => window.ModuleSalaire.depuisProfil(window.Orbite.profil()));
     await page.waitForSelector("#fiche-salaire:not([hidden])");
     const det = (await page.textContent("#tableau-detail")).replace(/[\u00a0\u202f]/g, " ");
-    assert(/Retraite complémentaire/.test(det) && /Assurance auto/.test(det) && /Écart avec l'impôt retenu sur votre fiche/.test(det) && /2 159,649/.test(det), "détail du module Salaire");
-    await page.waitForFunction(() => /2\s?159,649/.test(document.getElementById("montant-lu").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 5000 });
+    assert(/Retraite complémentaire/.test(det) && /Assurance auto/.test(det) && /Écart avec l'impôt retenu sur votre fiche/.test(det) && /2 146,708/.test(det), "détail du module Salaire");
+    await page.waitForFunction(() => /2\s?146,708/.test(document.getElementById("montant-lu").textContent.replace(/[\u00a0\u202f]/g, " ")), null, { timeout: 5000 });
     /* Comparaison d'offres : à barèmes égaux, sans les lignes de l'employeur actuel. */
     const offre = await page.evaluate(() => window.OrbiteCalcul.salaire(window.OrbiteCalcul.normaliser(Object.assign({}, window.Orbite.profil(), { lignesFiche: {}, impotFiche: {} }))).netMensuel);
-    assert(offre > 2159.649, "sans les lignes, le net est plus élevé");
+    assert(offre > 2146.708, "sans les lignes, le net est plus élevé");
     /* Lignes datées : nouveau montant à partir du mois en cours, puis changement à venir annulé, puis retrait. */
     await page.goto(base + "/espace/#profil?section=salaire");
     await page.waitForSelector('#lf-bloc .lf__ligne[data-g="nettes"]', { state: "visible" });
@@ -2545,7 +2546,8 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     assert((await page.textContent("#sec-salaire-titre")) === "Votre retraite et votre pension", "titre de la section");
     await page.evaluate(() => window.Orbite.majProfil({ montant: 2000, sens: "brut", periode: "mensuel", historiqueSalaire: [] }, { immediat: true }));
     await page.waitForFunction(() => /Pension nette/.test(document.getElementById("p-resume-salaire").textContent));
-    assert((await page.textContent("#p-resume-salaire")).includes("abattement de 25"), "abattement affiché");
+    const abat = { 2026: 25, 2027: 30, 2028: 40 }[new Date().getFullYear()] || 50; /* loi de finances 2026, art. pensions */
+    assert((await page.textContent("#p-resume-salaire")).includes("abattement de " + abat), "abattement affiché : " + await page.textContent("#p-resume-salaire"));
     await page.goto(base + "/espace/#salaire");
     await page.waitForSelector("#pension-vue:not([hidden])");
     assert((await page.textContent("#titre-salaire")) === "Ma pension", "module renommé");
@@ -2692,8 +2694,11 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.waitForSelector("#pg-carriere:not([hidden]) #pg-graphe svg");
     assert((await page.textContent("#barre-titre")) === "Ma progression", "titre de la barre");
     const t = await page.evaluate(() => [1, 2, 3].map((i) => document.getElementById("pg-t" + i).textContent));
-    assert(/^\+41,7/.test(t[0]) && /^\+57,2/.test(t[1]) && /^−9,9/.test(t[2]), "bilan brut / prix / pouvoir d'achat : " + t.join(" | "));
-    assert(/3\s?773 DT/.test(await page.textContent("#pg-phrase")), "brut nécessaire pour garder le pouvoir d'achat");
+    /* Prix 2019 → année en cours : moyennes INS, dernière valeur connue (5,6 %) reprise ensuite. */
+    const prixA = [5.6, 5.7, 8.3, 9.3, 7, 5.3].reduce((r, x) => r * (1 + x / 100), 1) * Math.pow(1.056, new Date().getFullYear() - 2025);
+    const lu = (x) => Number(x.replace("−", "-").replace(/[^\d,-]/g, "").replace(",", "."));
+    assert(/^\+41,7/.test(t[0]) && Math.abs(lu(t[1]) - (prixA - 1) * 100) < 0.06 && Math.abs(lu(t[2]) - (3400 / 2400 / prixA - 1) * 100) < 0.06, "bilan brut / prix / pouvoir d'achat : " + t.join(" | "));
+    assert((await page.textContent("#pg-phrase")).replace(/\s/g, "").includes(Math.round(2400 * prixA) + "DT") && /provisoire/.test(await page.textContent("#pg-phrase")), "brut nécessaire pour garder le pouvoir d'achat");
     assert((await page.$$("#pg-etapes li")).length === 4, "4 étapes");
     assert((await page.$$("#pg-graphe .og-marqueur")).length === 3, "3 hausses sur la courbe");
     assert(/moyenne depuis 2019/.test(await page.textContent("#pg-hausse-aide")), "hausse par défaut = moyenne passée");
@@ -4547,8 +4552,9 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     await page.waitForFunction((a) => window.Orbite.profil().obligations.vehicules[0].payeAnnee === a, an);
     await page.waitForFunction((a) => new RegExp("5 avril " + (a + 1)).test(document.getElementById("ob-liste").textContent), an);
     /* Assurance auto et facture STEG notées ailleurs : reprises ici, sans copie. */
-    await page.evaluate(() => window.Orbite.majProfil({ assurances: [{ id: "a1", type: "auto", nom: "Clio", prime: 540, echeance: "2025-12-15" }],
-      factures: [{ id: "f1", nom: "STEG", cat: "electricite", montant: 95, periode: 2, prochaine: "2026-12-12" }] }, { immediat: true }));
+    const anDec = new Date().getFullYear();
+    await page.evaluate((a) => window.Orbite.majProfil({ assurances: [{ id: "a1", type: "auto", nom: "Clio", prime: 540, echeance: (a - 1) + "-12-15" }],
+      factures: [{ id: "f1", nom: "STEG", cat: "electricite", montant: 95, periode: 2, prochaine: a + "-12-12" }] }, { immediat: true }), anDec);
     await page.waitForFunction(() => /Assurance auto : Clio/.test(document.getElementById("ob-liste").textContent) && /STEG/.test(document.getElementById("mo-obligations").textContent));
     const copie = await page.evaluate(() => JSON.stringify(window.Orbite.profil().obligations));
     assert(!/STEG|540/.test(copie), "rien de recopié dans les obligations : " + copie);
@@ -4563,7 +4569,7 @@ const chiffre = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, 
     assert(mois > 0, "somme à mettre de côté calculée : " + mois);
     await page.screenshot({ path: path.join(CAPTURES, "obligations.png"), fullPage: true });
     /* Calendrier : l'assurance de décembre y figure, en orange « Obligation ». */
-    const dec = await page.evaluate(() => { const OB = window.ObligationsCalcul, sy = window.Orbite.synthese(); return OB.evenementsMois(sy.obligations, 2026, 11).length; });
+    const dec = await page.evaluate((a) => { const OB = window.ObligationsCalcul, sy = window.Orbite.synthese(); return OB.evenementsMois(sy.obligations, a, 11).length; }, anDec);
     assert(dec >= 1, "obligation de décembre dans le calendrier");
     /* Téléphone : onglets sur 2 rangées, pas de défilement horizontal. */
     await page.setViewportSize({ width: 375, height: 780 });

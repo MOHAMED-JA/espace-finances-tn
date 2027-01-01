@@ -90,6 +90,27 @@
     return x > lim ? (+d.slice(0, 4) - 1) + d.slice(4) : d;
   }
 
+  var COMPLETE = /\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4}-\d/;
+  function jours(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+  /**
+   * Relevé à cheval sur deux années : ouvert par « Solde au 31/12/2026 », ses opérations « 02/01 » sont de 2027.
+   * Une date sans année tombée près d'un an avant le solde d'ouverture avance d'un an, sans dépasser la limite de recaler.
+   * Si l'opération qui suit ce solde le précède de peu, c'est un solde de clôture (relevé du plus récent au plus ancien) : rien ne change.
+   */
+  function passerLAn(ops, maintenant) {
+    var o0 = ops[0], suite = ops.filter(function (o) { return !o.marqueur && o.date; })[0];
+    if (o0 && o0.marqueur && o0.date && !o0.sansAnnee && suite) {
+      var avant = jours(suite.date, o0.date);
+      if (!(avant > 0 && avant <= 60)) ops.forEach(function (o) {
+        if (!o.sansAnnee || !o.date || jours(o.date, o0.date) < 300) return;
+        var plus = (+o.date.slice(0, 4) + 1) + o.date.slice(4);
+        if (recaler(plus, true, maintenant) === plus) o.date = plus;
+      });
+    }
+    ops.forEach(function (o) { delete o.sansAnnee; });
+    return ops;
+  }
+
   /* Soldes datés écrits sur le relevé (colonne « Solde », lignes « Solde au 01/10 ») → [{ d, v }] : un solde par jour,
      celui de fin de journée (le dernier écrit si le relevé va du plus ancien au plus récent, le premier sinon).
      Les soldes recalculés à partir des montants ne sont pas repris : seuls ceux imprimés par la banque font foi. */
@@ -147,7 +168,7 @@
         if (!cols.debit || !cols.credit) cols = null;
         derniere = null; return;
       }
-      var mot0 = premierMot(cs[0]), brute = date(mot0, annee), d = recaler(brute, brute && !/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}/.test(mot0), maintenant);
+      var mot0 = premierMot(cs[0]), brute = date(mot0, annee), sansAnnee = !!brute && !COMPLETE.test(mot0), d = recaler(brute, sansAnnee, maintenant);
       var montants = [], textes = [];
       cs.forEach(function (c, i) {
         var reste = i === 0 && d ? c.slice(mot0.length).trim() : c;
@@ -162,8 +183,9 @@
       if (TOTAL.test(texteCle(libelle))) { derniere = null; return; }
       if (SOLDE.test(texteCle(libelle)) && montants.length) {
         /* Date du solde : en tête de ligne, sinon écrite dans le libellé (« Solde au 30/09/2026 »). */
-        var dm = d || (function () { var mots = cs.join(" ").split(/\s+/); for (var k = 0; k < mots.length; k++) { var b = date(mots[k], annee); if (b) return recaler(b, !/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}/.test(mots[k]), maintenant); } return null; })();
-        ops.push({ marqueur: true, solde: montants[montants.length - 1].v, date: dm }); derniere = null; return;
+        var dm = d, court = sansAnnee, mots = cs.join(" ").split(/\s+/);
+        for (var k = 0; k < mots.length && !dm; k++) { var b = date(mots[k], annee); if (b) { court = !COMPLETE.test(mots[k]); dm = recaler(b, court, maintenant); } }
+        ops.push({ marqueur: true, solde: montants[montants.length - 1].v, date: dm, sansAnnee: court }); derniere = null; return;
       }
       if (!d) {
         /* Suite du libellé de l'opération précédente (deuxième ligne). */
@@ -171,7 +193,7 @@
         return;
       }
       if (!montants.length) return;
-      var o = { date: d, libelle: libelle.slice(0, 80) || "Opération", montant: 0, sens: null, solde: null };
+      var o = { date: d, libelle: libelle.slice(0, 80) || "Opération", montant: 0, sens: null, solde: null, sansAnnee: sansAnnee };
       if (cols) {
         montants.forEach(function (m) {
           if (m.col === "solde") o.solde = m.v;
@@ -185,7 +207,7 @@
       }
       ops.push(o); derniere = o;
     });
-    return finaliser(ops);
+    return finaliser(passerLAn(ops, maintenant));
   }
 
   /* ---------- CSV ---------- */

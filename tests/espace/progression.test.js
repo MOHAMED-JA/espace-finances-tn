@@ -28,6 +28,8 @@ test('inflation : indice cumulé entre deux années, inverse, années après la 
   assert.equal(P.inflation(2030), P.INFLATION[2026], 'année future : dernière valeur connue');
   assert.equal(P.inflation(2010), null);
   assert.ok(P.PROVISOIRE[2026], '2026 provisoire signalé');
+  assert.ok(P.estProvisoire(2026) && P.estProvisoire(2027) && !P.estProvisoire(2025), 'année sans chiffre publié : provisoire aussi');
+  assert.ok(P.carriere(sami(), new Date(2027, 0, 1)).bilan.provisoire, 'bilan de 2027 signalé provisoire');
 });
 
 test('carrière : étapes datées, la première prend la date d\'embauche, bilan de la maquette', () => {

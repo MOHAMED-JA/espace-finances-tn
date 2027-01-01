@@ -345,8 +345,10 @@
       var e = v[k] - orbite[k];
       return { cle: k, libelle: k === "cotisations" ? "Cotisations " + (p.secteur === "public" ? "CNRPS" : "CNSS") : LIB[k], fiche: v[k], orbite: orbite[k], ecart: e, ok: Math.abs(e) <= TOLERANCE };
     });
-    var res = { possible: true, lignes: lignes, orbite: orbite, profil: p, pistes: [], baremes: P.annee };
-    if (v.mois && v.mois.annee && v.mois.annee !== P.annee) res.pistes.push("Fiche de " + v.mois.annee + " : Orbite la compare aux barèmes " + P.annee + ", qui ont pu changer depuis.");
+    /* Barème IRPP et cotisations inchangés depuis 2025 (LF 2025), CSS au taux de l'année de la fiche. */
+    var an = v.mois && v.mois.annee, bar = an >= 2025 && an < P.annee ? an : P.annee;
+    var res = { possible: true, lignes: lignes, orbite: orbite, profil: p, pistes: [], baremes: bar };
+    if (an && an !== bar) res.pistes.push("Fiche de " + an + " : Orbite la compare aux barèmes " + bar + ", qui ont pu changer depuis.");
     var ecarts = lignes.filter(function (l) { return !l.ok; });
     if (!lignes.length) {
       res.etat = "incomplet";
@@ -357,7 +359,7 @@
     if (!ecarts.length) {
       res.etat = "coherent";
       res.titre = "Votre fiche est cohérente";
-      res.texte = "Cotisations, impôt et net concordent avec les barèmes " + P.annee + ", à moins de 1 DT près.";
+      res.texte = "Cotisations, impôt et net concordent avec les barèmes " + bar + ", à moins de 1 DT près.";
       return res;
     }
     var ordre = ["irpp", "cotisations", "css", "net"], principal = ordre.map(function (k) { return ecarts.find(function (l) { return l.cle === k; }); }).filter(Boolean)[0];
@@ -475,19 +477,19 @@
     if (!ch.impot || !(v.irpp > 0) || !(v.brut > 0)) return null;
     var b = brutHabituel(pr, partiel || {});
     if (Math.abs(b - v.brut) > TOLERANCE) return null;
-    var f = { actif: true, irpp: Math.round(v.irpp * 1000) / 1000, css: Math.round((v.css || 0) * 1000) / 1000, brut: b };
+    var f = { actif: true, irpp: Math.round(v.irpp * 1000) / 1000, css: Math.round((v.css || 0) * 1000) / 1000, brut: b, annee: (v.mois && v.mois.annee) || new Date().getFullYear() };
     /* Impôt de la fiche égal à celui d'Orbite (au millime près) : rien à aligner. */
     try {
-      var al = OC.salaire(OC.normaliser(Object.assign({}, pr, partiel || {}, { impotFiche: f }))).impotAligne;
+      var al = OC.salaire(OC.normaliser(Object.assign({}, pr, partiel || {}, { impotFiche: f })), f.annee).impotAligne;
       if (al && Math.abs(al.ecart) < 0.0015) return null;
     } catch (e) { /* calcul impossible : on garde la proposition */ }
     var a = pr.impotFiche || {};
-    return a.actif && Math.abs(a.irpp - f.irpp) < 0.0005 && Math.abs(a.css - f.css) < 0.0005 && Math.abs(a.brut - f.brut) < 0.0005 ? null : f;
+    return a.actif && Math.abs(a.irpp - f.irpp) < 0.0005 && Math.abs(a.css - f.css) < 0.0005 && Math.abs(a.brut - f.brut) < 0.0005 && a.annee === f.annee ? null : f;
   }
-  /* Net d'Orbite une fois le profil mis à jour, comparé au net de la fiche (prêts retenus sur la paie remis). */
+  /* Net d'Orbite (année de la fiche) une fois le profil mis à jour, comparé au net de la fiche (prêts retenus sur la paie remis). */
   function netApres(v, partiel, profil, credits) {
     try {
-      var n = OC.salaire(OC.normaliser(Object.assign({}, profil, partiel))).netMensuel;
+      var n = OC.salaire(OC.normaliser(Object.assign({}, profil, partiel)), v.mois && v.mois.annee).netMensuel;
       var fiche = v.net != null ? v.net + (credits || 0) : null;
       return { orbite: n, fiche: fiche, egal: fiche != null && Math.abs(n - fiche) <= TOLERANCE };
     } catch (e) { return null; }

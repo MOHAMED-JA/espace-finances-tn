@@ -17,7 +17,7 @@
   var MAX = 1e6;
   var TYPES = { immo: "Logement", immo25: "Logement sur 25 ans", auto: "Voiture", conso: "Consommation" };
   /* Exemples par défaut (mêmes valeurs que le HTML statique lu par les moteurs de recherche). */
-  var DEFAUT = { brut: 2500, net: 1849.31, secteur: "prive", chef: false, enfants: 0, encours: 0, ageExemple: 36, carriereExemple: 12 };
+  var DEFAUT = { brut: 2500, net: 1838.853, secteur: "prive", chef: false, enfants: 0, encours: 0, ageExemple: 36, carriereExemple: 12 };
   var TABLE_BRUTS = [1000, 1500, 2000, 2500, 3000, 4000, 5000];
 
   function borne(v, def, min, max) { var n = Number(v); return isFinite(n) && v !== "" && v !== null ? Math.min(max, Math.max(min, n)) : def; }

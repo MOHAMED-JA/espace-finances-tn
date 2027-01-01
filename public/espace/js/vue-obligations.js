@@ -93,7 +93,7 @@
     o.vehicules.forEach(function (x) {
       var calc = OB.montantVignette(x.cv, x.carburant);
       ligne(ulv, { type: "vignette", ico: "credit", nom: x.nom, sous: x.cv + " CV · " + OB.NOMS_CARBURANT[x.carburant] + " · immatriculation " + (x.parite === "pair" ? "paire (5 mars)" : "impaire (5 avril)"),
-        montant: F.dt0(x.montant > 0 ? x.montant : calc) + " DT", droite: x.montant > 0 ? "montant saisi" : "barème 2026", data: { "ob-vehicule": x.id },
+        montant: F.dt0(x.montant > 0 ? x.montant : calc) + " DT", droite: x.montant > 0 ? "montant saisi" : "barème 2027", data: { "ob-vehicule": x.id },
         aria: x.nom + ", vignette " + F.dt0(x.montant > 0 ? x.montant : calc) + " DT" });
     });
     if (o.vehicules.length) v.appendChild(ulv);
@@ -161,7 +161,7 @@
   var dlg = $("dlg-vehicule"), edition = null;
   function majCalcul() {
     var cv = parseInt($("ob-v-cv").value, 10), carb = $("ob-v-carburant").value, m = OB.montantVignette(cv > 0 ? cv : 1, carb);
-    $("ob-v-calcul").textContent = cv > 0 ? "Barème 2026 : " + F.dt0(m) + " DT" + (carb === "electrique" ? " (moitié du tarif essence)" : "") + ". Laissez « Montant » vide pour l'utiliser." : "Indiquez la puissance fiscale (carte grise).";
+    $("ob-v-calcul").textContent = cv > 0 ? "Barème 2027 : " + F.dt0(m) + " DT" + (carb === "electrique" ? " (moitié du tarif essence)" : "") + ". Laissez « Montant » vide pour l'utiliser." : "Indiquez la puissance fiscale (carte grise).";
     $("ob-v-montant").placeholder = cv > 0 ? F.dt0(m) : "";
   }
   function ouvrirVehicule(id) {
